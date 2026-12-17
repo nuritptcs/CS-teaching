@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+	<title>אתגר המערכים הגדול</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #282c34;
+            color: white;
+            text-align: center;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 { color: #61dafb; margin-top: 20px; }
+		        h2 { color: cyan; }
+
+        .container { max-width: 800px; width: 90%; background: #21252b; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: 20px; }
+        
+        .array-container { display: flex; justify-content: center; gap: 8px; margin: 25px 0; direction: ltr; }
+        .cell { width: 60px; height: 60px; background: #3b4048; border: 2px solid #5c6370; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .cell-value { font-size: 1.4em; font-weight: bold; color: #98c379; }
+        .cell-index { font-size: 0.8em; color: #abb2bf; position: absolute; bottom: -22px; }
+        .array-label { font-weight: bold; color: #d19a66; margin-bottom: 10px; font-family: monospace; direction: ltr; }
+
+        .code-box { background: #1e1e1e; padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; text-align: left; direction: ltr; margin: 15px 0; border-left: 4px solid #c678dd; line-height: 1.4; }
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .op { color: #56b6c2; }
+
+        .btn { background: #98c379; color: #282c34; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 10px; transition: 0.2s; }
+        .btn:hover { background: #aadd86; transform: scale(1.05); }
+        
+        input[type="text"], input[type="number"], select { 
+            background: #3b4048; color: white; border: 1px solid #5c6370; padding: 10px; border-radius: 4px; font-size: 1em; margin: 5px; direction: ltr; text-align: left;
+        }
+        
+        #message { font-size: 1.2em; font-weight: bold; margin-top: 15px; min-height: 1.5em; }
+        .progress-bar { width: 100%; height: 10px; background: #3b4048; border-radius: 5px; margin-bottom: 25px; }
+        .progress-fill { height: 100%; background: #61dafb; width: 0%; transition: 0.5s; border-radius: 5px; }
+        .option-block { text-align: right; margin: 10px 0; display: block; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+	<h1>אתגר המערכים הגדול!</h1>
+	<h2>מאת נורית פטל</h2>
+	<h3>בסיוע ג'מיני החביב</h3>
+    
+    <div class="container">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="game-content"></div>
+        <div id="message"></div>
+        <button class="btn" id="submitBtn" onclick="checkAnswer()">בדיקת תשובה</button>
+    </div>
+
+    <script>
+        let currentStage = 0;
+        let stageData = {}; // אובייקט לשמירת הערכים שהוגרלו בכל שלב
+
+        // פונקציית עזר להגרלת מספר בטווח
+        const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        const stages = [
+            {
+                title: "משימה 1",
+                description: "עקבו אחר המערך וזהו את הערך המבוקש:",
+                setup: () => {
+                    const arr = Array.from({length: 5}, () => rand(10, 99));
+                    const targetIdx = rand(0, 4);
+                    stageData.ans1 = arr[targetIdx];
+                    return `
+                        <div class="array-label">int[] nums = {${arr.join(', ')}};</div>
+                        <div class="array-container">${renderArray(arr)}</div>
+                        <p>מהו הערך של <code>nums[${targetIdx}]</code>?</p>
+                        <input type="number" id="input1">
+                    `;
+                },
+                check: () => document.getElementById('input1').value == stageData.ans1
+            },
+            {
+                title: "משימה 2",
+                description: "עקבו אחר פקודות ההשמה וקבעו מה יהיו ערכי המערך B:",
+                setup: () => {
+                    const a = [rand(2, 9), rand(10, 20), rand(21, 30)];
+                    stageData.bAns = [a[1], a[0] + a[2], a[2] * 2];
+                    return `
+                        <div class="code-box">
+                            <span class="type">int</span>[] A = {${a.join(', ')}};<br>
+                            <span class="type">int</span>[] B = <span class="keyword">new</span> <span class="type">int</span>[3];<br>
+                            B[0] = A[1];<br>
+                            B[1] = A[0] + A[2];<br>
+                            B[2] = A[2] * 2;
+                        </div>
+                        <div class="array-container">
+                            B = { <input type="number" id="b0" style="width:55px"> , 
+                            <input type="number" id="b1" style="width:55px"> , 
+                            <input type="number" id="b2" style="width:55px"> }
+                        </div>
+                    `;
+                },
+                check: () => {
+                    return document.getElementById('b0').value == stageData.bAns[0] &&
+                           document.getElementById('b1').value == stageData.bAns[1] &&
+                           document.getElementById('b2').value == stageData.bAns[2];
+                }
+            },
+            {
+                title: "משימה 3",
+                description: "לפניכם קטע קוד. ענו על השאלות הבאות:",
+                setup: () => {
+                    stageData.limit = rand(5, 15);
+                    return `
+                        <div class="code-box">
+                            <span class="type">int</span> sum = 0;<br>
+                            <span class="keyword">for</span> (<span class="type">int</span> i=0; i < arr.Length; i++) {<br>
+                            &nbsp;&nbsp;<span class="keyword">if</span> (arr[i] > ${stageData.limit}) sum += arr[i];<br>
+                            }
+                        </div>
+                        <p>1. מהי מטרת הקוד?</p>
+                        <select id="q3_1" style="direction: rtl; text-align: right;">
+                            <option value="none">בחרו אפשרות...</option>
+                            <option value="right">סכום האיברים שגדולים מ-${stageData.limit}</option>
+                            <option value="w1">ספירת האיברים שגדולים מ-${stageData.limit}</option>
+                            <option value="w2">מציאת הערך המקסימלי</option>
+                        </select>
+                        <p>2. הציעו ערכים למערך בגודל 2 (מופרדים בפסיק) שעבורם sum יהיה שווה ל-0:</p>
+                        <input type="text" id="q3_2" placeholder="למשל: 100,200" style="width: 150px;">						
+                    `;
+                },
+                check: () => {
+                    const input = document.getElementById('q3_2').value.split(',').filter(x => x.trim() !== "").map(Number);
+                    const allBelow = input.length === 2 && input.every(n => n <= stageData.limit && !isNaN(n));
+                    return document.getElementById('q3_1').value === "right" && allBelow;
+                }
+            },
+            {
+                title: "משימה 4",
+                description: "זהו את השגיאה בקטע הקוד הבא:",
+                setup: () => {
+                    const size = rand(3, 5);
+                    return `
+                        <div class="code-box">
+                            <span class="type">int</span>[] data = <span class="keyword">new</span> <span class="type">int</span>[${size}];<br>
+                            <span class="keyword">for</span> (<span class="type">int</span> i = 0; i &lt;= data.Length; i++) {<br>
+                            &nbsp;&nbsp;data[i] = i * 2;<br>
+                            }
+                        </div>
+                        <p>מה יקרה בזמן הרצת הלולאה?</p>
+                        <div style="text-align:right; display:inline-block">
+                            <label class="option-block"><input type="radio" name="q4" value="1"> הלולאה תרוץ בצורה תקינה</label>
+                            <label class="option-block"><input type="radio" name="q4" value="error"> תתרחש חריגה כי באיטרציה האחרונה i יהיה שווה ל-${size}</label>
+                            <label class="option-block"><input type="radio" name="q4" value="2"> תתרחש שגיאה כי המערך לא מאותחל בערכים</label>
+                        </div>
+                    `;
+                },
+                check: () => {
+                    const sel = document.querySelector('input[name="q4"]:checked');
+                    return sel && sel.value === "error";
+                }
+            },
+            {
+                title: "משימה 5",
+                description: "מה יהיה הפלט של הלולאה הבאה?",
+                setup: () => {
+                    const arr = Array.from({length: 5}, () => rand(1, 9));
+                    // חישוב פלט מהסוף להתחלה בדילוגים
+                    let expected = "";
+                    for(let i = arr.length-1; i >= 0; i-=2) expected += arr[i];
+                    stageData.output5 = expected;
+                    
+                    return `
+                        <div class="code-box">
+                            <span class="type">int</span>[] nums = {${arr.join(', ')}};<br>
+                            <span class="keyword">for</span> (<span class="type">int</span> i = nums.Length - 1; i >= 0; i -= 2) {<br>
+                            &nbsp;&nbsp;Console.Write(nums[i]);<br>
+                            }
+                        </div>
+                        <p>הקלידו את הפלט:</p>
+                        <input type="text" id="input5">
+                    `;
+                },
+                check: () => document.getElementById('input5').value.trim() === stageData.output5
+            }
+        ];
+
+        function renderArray(arr) {
+            return arr.map((val, i) => `
+                <div class="cell">
+                    <span class="cell-value">${val}</span>
+                    <span class="cell-index">${i}</span>
+                </div>
+            `).join('');
+        }
+
+        function loadStage() {
+            const stage = stages[currentStage];
+            document.getElementById('game-content').innerHTML = `
+                <h2 style="color:#61dafb">${stage.title}</h2>
+                <p style="font-size:1.2em">${stage.description}</p>
+                ${stage.setup()}
+            `;
+            document.getElementById('message').innerText = "";
+            document.getElementById('progress').style.width = (currentStage / stages.length * 100) + "%";
+        }
+
+        function checkAnswer() {
+            if (stages[currentStage].check()) {
+                document.getElementById('message').style.color = "#98c379";
+                document.getElementById('message').innerText = "מעולה! כל הכבוד!";
+                currentStage++;
+                
+                if (currentStage < stages.length) {
+                    setTimeout(loadStage, 1500);
+                } else {
+                    document.getElementById('progress').style.width = "100%";
+                    showVictory();
+                }
+            } else {
+                document.getElementById('message').style.color = "#e06c75";
+                document.getElementById('message').innerText = "לא מדויק, נסו שוב!";
+            }
+        }
+
+        function showVictory() {
+            document.getElementById('game-content').innerHTML = `
+                <h2 style="color: #61dafb; font-size: 3em;">אלופי המערכים!</h2>
+                
+                <button class="btn" onclick="location.reload()">משחק חדש (ערכים חדשים)</button>
+            `;
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+
+        loadStage();
+    </script>
+</body>
+</html>

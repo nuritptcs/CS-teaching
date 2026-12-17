@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אתגר המערכים ב-#C: סננו והחזירו!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Rubik) -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4c4f69;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg font-bold text-xl code-font">C#</div>
+                <div>
+                    <h1 class="text-xl font-bold text-white">אתגר המערכים: סננו והחזירו!</h1>
+                    <p class="text-xs text-slate-400">משחק אינטראקטיבי עבורכם - תלמידי כיתה י' במדעי המחשב</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-sm">
+                    <span class="text-slate-400">ניקוד:</span>
+                    <span id="score" class="font-bold text-amber-400 text-base mr-1">0</span>
+                    <span class="text-slate-400">/ 100</span>
+                </div>
+                <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-sm">
+                    <span class="text-slate-400">שאלה:</span>
+                    <span id="question-index" class="font-bold text-indigo-400 text-base mr-1">1</span>
+                    <span class="text-slate-400">/ 10</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-4 sm:p-6 flex-grow w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Side: Educational/Guide Panel -->
+        <div class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+            <div>
+                <h2 class="text-lg font-bold text-indigo-400 mb-3 flex items-center gap-2">
+                    <span>💡</span> מדריך מהיר: אלגוריתם שני המעברים
+                </h2>
+                <div class="text-sm text-slate-300 space-y-3 leading-relaxed">
+                    <p>
+                        בבית הספר אנו לומדים כי במערך חד-מימדי ב-#C <strong>לא ניתן לשנות את הגודל</strong> לאחר היצירה שלו.
+                    </p>
+                    <p>
+                        כדי להחזיר מערך בגודל <strong>מדויק</strong> שמכיל רק חלק מהאיברים (סינון), עלינו לפעול לפי 3 שלבים קבועים:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-2 bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-400 code-font" dir="rtl">
+                        <li><strong class="text-emerald-400">מעבר 1:</strong> מעבר על המערך המקורי וספירת האיברים העומדים בתנאי.</li>
+                        <li><strong class="text-indigo-400">הקצאה:</strong> יצירת מערך חדש בגודל המדויק שספרנו.</li>
+                        <li><strong class="text-amber-400">מעבר 2:</strong> העתקת האיברים המתאימים למערך החדש באמצעות משתנה אינדקס נפרד (למשל <span class="text-pink-400">idx</span>).</li>
+                    </ol>
+                    <p class="text-xs text-slate-400 italic">
+                        שימו לב: שימוש בסינון מבוסס עצמים (OOP) דורש מאיתנו גישה לתכונות העצם באמצעות פעולות Get!
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800">
+                <div class="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3 text-xs text-indigo-300">
+                    <strong class="block mb-1">🚀 זכרו לבגרות:</strong>
+                    אינדקס המערך החדש גדל אך ורק כאשר אנו מעתיקים אליו איבר, בעוד שאינדקס הלולאה הרגיל רץ תמיד על המערך המקורי.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: The Interactive Question Card -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-xl min-h-[500px]">
+            
+            <!-- Progress Bar and Attempts Indicator -->
+            <div class="flex justify-between items-center mb-4 gap-4">
+                <div class="w-2/3 bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 transition-all duration-300" style="width: 10%"></div>
+                </div>
+                <div id="attempts-badge" class="bg-indigo-950 text-indigo-300 border border-indigo-800 text-xs px-3 py-1 rounded-full font-medium">
+                    ניסיונות נותרים: <span id="attempts-left-count" class="font-bold">3</span>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="quiz-container" class="flex-grow flex flex-col">
+                <!-- Question Title & Category -->
+                <div class="mb-4">
+                    <span id="question-category" class="text-xs font-semibold px-2.5 py-1 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">טיפוס פשוט</span>
+                    <h3 id="question-text" class="text-lg font-bold text-white mt-3">טוענים שאלה...</h3>
+                </div>
+
+                <!-- Code Block Area - LTR Aligned -->
+                <div id="code-wrapper" class="mb-6 relative">
+                    <div class="absolute top-2 right-3 text-xs text-slate-500 font-mono">C#</div>
+                    <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-sm overflow-x-auto text-slate-300 code-font leading-relaxed text-left" id="code-block" dir="ltr"></pre>
+                </div>
+
+                <!-- Interaction / Answer Options -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-panel" class="hidden mt-6 p-4 rounded-xl border transition-all duration-300">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-2xl"></span>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold text-base">תשובה נכונה!</h4>
+                        <p id="feedback-desc" class="text-sm text-slate-300 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-800">
+                <button id="hint-btn" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition duration-200">
+                    💡 צריכים רמז?
+                </button>
+                <button id="next-btn" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-6 rounded-lg transition duration-200 shadow-md shadow-indigo-900/20">
+                    המשך לשאלה הבאה ←
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        נכתב באהבה עבור תלמידי מדעי המחשב בישראל. בהצלחה בבגרות! 🖥️
+    </footer>
+
+    <!-- End Game Modal -->
+    <div id="end-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl relative overflow-hidden">
+            <!-- Confetti Canvas -->
+            <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
+            
+            <div class="relative z-10">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 class="text-2xl font-bold text-white mb-2">כל הכבוד! סיימתם את האתגר!</h2>
+                <p class="text-slate-400 text-sm mb-6">עברתם בהצלחה על 10 תרחישי סינון מערכים מורכבים ב-#C.</p>
+                
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-6">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider mb-1">הציון הסופי שלכם</div>
+                    <div id="final-score" class="text-5xl font-extrabold text-amber-400">0</div>
+                    <div class="text-sm text-slate-400 mt-2" id="final-performance">עבודה מצוינת!</div>
+                </div>
+
+                <button onclick="restartGame()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-xl transition duration-200 shadow-lg shadow-indigo-900/40 w-full">
+                    שחקו שוב 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Modal -->
+    <div id="custom-dialog" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+            <div class="text-4xl mb-3" id="dialog-icon">💡</div>
+            <h3 class="text-lg font-bold text-white mb-2" id="dialog-title">רמז</h3>
+            <p class="text-slate-300 text-sm mb-5" id="dialog-body"></p>
+            <button onclick="closeDialog()" class="bg-slate-800 hover:bg-slate-700 text-white font-medium py-2 px-6 rounded-lg transition duration-200 border border-slate-700 w-full">
+                הבנו, תודה!
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Logic -->
+    <script>
+        // Database of Questions
+        const questions = [
+            // --- Part 1: Simple Type Arrays (1-5) ---
+            {
+                id: 1,
+                category: "מערך חד-מימדי פשוט (int)",
+                type: "mc",
+                question: "עליכם להשלים פעולה המקבלת מערך של מספרים שלמים ומחזירה מערך חדש בגודל מדויק המכיל רק את המספרים הזוגיים. בחרו באיזו מהאפשרויות הבאות מבוצעת המשימה בצורה נכונה ויעילה ביותר ללא שגיאות ריצה:",
+                code: `// מהי הגרסה הנכונה לפעולה FilterEvens?
+public static int[] FilterEvens(int[] arr) {
+    // שלב 1: ספירת הזוגיים
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i] % 2 == 0) count++;
+    }
+
+    // שלב 2 + 3: הקצאה והעתקה...
+    // [בחרו את ההמשך הנכון]
+}`,
+                options: [
+                    {
+                        text: `int[] result = new int[count];\nint idx = 0;\nfor (int i = 0; i < arr.Length; i++) {\n    if (arr[i] % 2 == 0) {\n        result[idx] = arr[i];\n        idx++;\n    }\n}\nreturn result;`,
+                        isCorrect: true,
+                        rationale: "נכון מאוד! זו הדרך הקלאסית: אתם יוצרים מערך בגודל count, ומנהלים משתנה אינדקס עצמאי (idx) שמתקדם רק כאשר מועתק איבר זוגי."
+                    },
+                    {
+                        text: `int[] result = new int[arr.Length];\nint idx = 0;\nfor (int i = 0; i < arr.Length; i++) {\n    if (arr[i] % 2 == 0) {\n        result[idx] = arr[i];\n        idx++;\n    }\n}\nreturn result;`,
+                        isCorrect: false,
+                        rationale: "לא מדויק. הפתרון הזה מקצה מערך בגודל המערך המקורי (arr.Length), ולכן הוא יכיל אפסים בסופו ולא יהיה בגודל המדויק שנדרש מכם."
+                    },
+                    {
+                        text: `int[] result = new int[count];\nfor (int i = 0; i < arr.Length; i++) {\n    if (arr[i] % 2 == 0) {\n        result[i] = arr[i];\n    }\n}\nreturn result;`,
+                        isCorrect: false,
+                        rationale: "שגיאה נפוצה מאוד! שימוש ב-result[i] יגרום לשגיאת חריגה מגבולות המערך (IndexOutOfRangeException) כיוון ש-result קטן יותר מ-arr."
+                    }
+                ],
+                hint: "שימו לב שעלינו להחזיר מערך בגודל מדויק (count), ושאינדקס ההשמה במערך החדש חייב להיות רציף (0, 1, 2...) ללא קשר לאינדקס הלולאה i של המערך המקורי."
+            },
+            {
+                id: 2,
+                category: "מערך חד-מימדי פשוט (double)",
+                type: "fill",
+                question: "לפניכם פעולה לסינון ערכים הגדולים מ-threshold מסוים במערך של ממשיים. השלימו את החלקים החסרים בקוד ובחרו באפשרות הנכונה:",
+                code: `public static double[] FilterGreater(double[] arr, double threshold) {
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i] > threshold) count++;
+    }
+    
+    // חלל 1: יצירת המערך בגודל המדויק
+    ___________________________________
+
+    int idx = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i] > threshold) {
+            // חלל 2: השמה וקידום האינדקס
+            ___________________________
+        }
+    }
+    return result;
+}`,
+                options: [
+                    {
+                        text: "חלל 1: double[] result = new double[count];\nחלל 2: result[idx++] = arr[i];",
+                        isCorrect: true,
+                        rationale: "מצוין! הקצאת מערך בגודל count היא הנכונה, וקידום מקוצר כמו result[idx++] = arr[i] הוא כתיבה אלגנטית ומדויקת ב-#C."
+                    },
+                    {
+                        text: "חלל 1: double[] result = new double[arr.Length];\nחלל 2: result[i] = arr[idx];",
+                        isCorrect: false,
+                        rationale: "לא נכון. חלל 1 מקצה מערך גדול מדי, ובחלל 2 יש בלבול בין האינדקסים: אנו מעתיקים מהמערך המקורי (arr[i]) אל המערך המסונן (result[idx])."
+                    },
+                    {
+                        text: "חלל 1: double[] result = new double[count];\nחלל 2: result[i] = arr[i];",
+                        isCorrect: false,
+                        rationale: "לא נכון. חלל 1 אכן נכון, אך חלל 2 מנסה להציב באינדקס i של המערך החדש, דבר שיגרום לשגיאת חריגה מגבולות המערך כיוון ש-i יכול להיות גדול מ-count."
+                    }
+                ],
+                hint: "זכרו שהמערך החדש מוגדר בגודל count שנמצא במעבר הראשון. ההעתקה אליו נעשית באמצעות המשתנה idx שמתקדם בכל פעם שהתנאי מתקיים."
+            },
+            {
+                id: 3,
+                category: "מציאת באג (int)",
+                type: "bug",
+                question: "המורה בכיתה ביקש לכתוב פעולה שמסננת ומחזירה רק מספרים חיוביים (גדולים מ-0). תלמידים כתבו את הקוד הבא אך הוא קורס בזמן ריצה! מצאו היכן הבאג ובחרו באפשרות המתאימה:",
+                code: `public static int[] GetPositives(int[] arr) {
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i] > 0) count++;
+    }
+    int[] result = new int[count];
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i] > 0) {
+            result[i] = arr[i]; // שורה זו קורסת
+        }
+    }
+    return result;
+}`,
+                options: [
+                    {
+                        text: "בשורה 8: נעשה שימוש באינדקס i של המערך המקורי עבור המערך החדש (result[i]). מכיוון ש-result קטן יותר, ברגע ש-i יעבור את ערך ה-count תתרחש קריסת IndexOutOfRangeException.",
+                        isCorrect: true,
+                        rationale: "כל הכבוד! זיהיתם את הבאג הנפוץ ביותר של תלמידים. חובה להשתמש במשתנה אינדקס עצמאי עבור המערך החדש."
+                    },
+                    {
+                        text: "בשורה 3: הלולאה צריכה להתחיל מ-i = 1 במקום i = 0, כי מערכים ב-#C מתחילים מאינדקס 1.",
+                        isCorrect: false,
+                        rationale: "לא נכון. מערכים ב-#C תמיד מתחילים מאינדקס 0. שינוי ל-1 יגרום לפספוס האיבר הראשון במערך."
+                    },
+                    {
+                        text: "בשורה 6: לא ניתן להגדיר מערך עם משתנה כמו count, חייבים להשתמש במספר קבוע מראש כמו 100.",
+                        isCorrect: false,
+                        rationale: "לא נכון. ב-#C ניתן בהחלט להגדיר גודל מערך דינמית בזמן ריצה באמצעות משתנה שלם."
+                    }
+                ],
+                hint: "הסתכלו היטב על הלולאה השנייה. באיזה אינדקס אתם פונים למערך result? האם הוא תואם לגודל של המערך החדש שנוצר?"
+            },
+            {
+                id: 4,
+                category: "הבנת עקרונות האלגוריתם (int)",
+                type: "mc",
+                question: "מדוע באלגוריתם סינון ב-#C אנו חייבים להגדיר משתנה אינדקס ייעודי נוסף (כגון idx) שמתחיל ב-0 עבור המערך החדש? בחרו בהסבר הנכון ביותר:",
+                code: `// דוגמה לשימוש במשתנה אינדקס נפרד:
+int idx = 0;
+for (int i = 0; i < arr.Length; i++) {
+    if (arr[i] % 3 == 0) {
+        result[idx] = arr[i];
+        idx++;
+    }
+}`,
+                options: [
+                    {
+                        text: "כדי לשמור על רציפות המיקומים (0, 1, 2...) במערך החדש. האיברים המסוננים עשויים להופיע במקומות מפוזרים במערך המקורי (למשל באינדקסים 2 ו-5), אך במערך החדש הם חייבים להיכנס זה אחר זה ללא רווחים.",
+                        isCorrect: true,
+                        rationale: "תשובה מצוינת והסבר מושלם. ללא משתנה זה, לא היינו שומרים על רציפות והיינו משאירים תאים ריקים או חורגים מגבולות המערך החדש."
+                    },
+                    {
+                        text: "משום ששפת #C אינה מאפשרת להשתמש באותו משתנה לולאה i בתוך שתי לולאות שונות באותה פעולה.",
+                        isCorrect: false,
+                        rationale: "לא נכון. ניתן להשתמש ב-i כמשתנה מקומי בכל לולאה בנפרד ללא כל בעיה."
+                    },
+                    {
+                        text: "כדי לדעת כמה איברים עמדו בתנאי בסוף הלולאה השנייה בלבד.",
+                        isCorrect: false,
+                        rationale: "לא מדויק. למרות שערכו של idx בסוף אכן יהיה שווה ל-count, המטרה הראשונית והקריטית שלו היא לאפשר גישה ורציפות לתאי המערך החדש."
+                    }
+                ],
+                hint: "חשבו מה היה קורה אילו הייתם רוצים להעתיק את האיבר שבאנדקס 5 במערך המקורי לתוך מערך חדש בגודל 2. האם תוכלו להשתמש באינדקס 5 במערך החדש?"
+            },
+            {
+                id: 5,
+                category: "סדר פעולות אלגוריתמי (string)",
+                type: "reorder",
+                question: "סדרו את השלבים הבאים בסדר הלוגי הנכון למימוש פונקציה המסננת מערך מחרוזות ומחזירה רק מחרוזות שאורכן גדול מ-3 תווים. בחרו באפשרות הסדר הנכונה:",
+                code: `// השלבים לביצוע:
+א. מעבר על המערך המקורי וספירת כמות המחרוזות שאורכן גדול מ-3.
+ב. יצירת (הקצאת) מערך מחרוזות חדש בגודל שנספר.
+ג. מעבר נוסף על המערך המקורי והעתקת המחרוזות המתאימות למערך החדש באמצעות אינדקס נפרד.
+ד. החזרת המערך החדש (return).`,
+                options: [
+                    {
+                        text: "א -> ב -> ג -> ד",
+                        isCorrect: true,
+                        rationale: "נכון מאוד! זהו סדר הפעולות המדויק של אלגוריתם שני המעברים."
+                    },
+                    {
+                        text: "ב -> א -> ג -> ד",
+                        isCorrect: false,
+                        rationale: "לא הגיוני. לא ניתן ליצור את המערך החדש (שלב ב) לפני שאנחנו יודעים מהו הגודל שלו (שלב א)."
+                    },
+                    {
+                        text: "א -> ג -> ב -> ד",
+                        isCorrect: false,
+                        rationale: "לא נכון. לא ניתן להעתיק את המחרוזות (שלב ג) לתוך מערך שעדיין לא יצרנו והקצינו בזיכרון (שלב ב)."
+                    }
+                ],
+                hint: "חשבו על כך שאתם צריכים קודם כל לקנות קופסה במידה המתאימה (הקצאה) ורק אז להתחיל למלא אותה בפריטים (העתקה)."
+            },
+            // --- Part 2: Object Type Arrays (6-10) ---
+            {
+                id: 6,
+                category: "מערך עצמים (Student)",
+                type: "mc",
+                question: "לפניכם הגדרה של המחלקה Student. אנו רוצים לכתוב פעולה המקבלת מערך של תלמידים ומחזירה מערך חדש בגודל מדויק המכיל רק את התלמידים שעברו את המבחן (ציון 55 ומעלה). בחרו באיזו הצעה היא הנכונה:",
+                code: `public class Student {
+    private string name;
+    private int grade;
+    
+    public Student(string name, int grade) {
+        this.name = name;
+        this.grade = grade;
+    }
+    public int GetGrade() { return this.grade; }
+    public string GetName() { return this.name; }
+}`,
+                options: [
+                    {
+                        text: `public static Student[] GetPassed(Student[] arr) {
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i].GetGrade() >= 55) count++;
+    }
+    Student[] passed = new Student[count];
+    int idx = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i].GetGrade() >= 55) {
+            passed[idx] = arr[i];
+            idx++;
+        }
+    }
+    return passed;
+}`,
+                        isCorrect: true,
+                        rationale: "מעולה! שימו לב שהקוד פונה בצורה נכונה לפעולת ה-GetGrade() כיוון שהתכונה grade היא private, ומבצע את סינון העצמים בדיוק לפי האלגוריתם."
+                    },
+                    {
+                        text: `public static Student[] GetPassed(Student[] arr) {
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i].grade >= 55) count++;
+    }
+    // ... המשך הקוד ...
+}`,
+                        isCorrect: false,
+                        rationale: "לא יעבור קומפילציה! התכונה grade מוגדרת כ-private במחלקה Student, ולכן לא ניתן לגשת אליה ישירות מחוץ למחלקה באמצעות נקודה (arr[i].grade)."
+                    },
+                    {
+                        text: `public static Student[] GetPassed(Student[] arr) {
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i].GetGrade() >= 55) count++;
+    }
+    Student[] passed = new Student[count];
+    for (int i = 0; i < arr.Length; i++) {
+        if (arr[i].GetGrade() >= 55) {
+            passed[i] = new Student(arr[i].GetName(), arr[i].GetGrade());
+        }
+    }
+    return passed;
+}`,
+                        isCorrect: false,
+                        rationale: "שגיאה כפולה. ראשית, שימוש ב-passed[i] יגרום לחריגה מגבולות המערך. שנית, אין צורך לייצר עצמים חדשים בזיכרון (new Student), מספיק להעתיק את הפניות הכתובת של העצמים הקיימים."
+                    }
+                ],
+                hint: "שימו לב לעקרונות תכנות מונחה עצמים (Encapsulation): תכונות פרטיות (private) מחייבות שימוש בשיטות Get."
+            },
+            {
+                id: 7,
+                category: "השלמת קוד במערך עצמים (Product)",
+                type: "fill",
+                question: "נתונה מחלקה Product המייצגת מוצר בחנות. עליכם להשלים את הפעולה המחזירה מערך מדויק של מוצרים שנמצאים במלאי (כמות גדולה מ-0). בחרו בהשלמה הנכונה:",
+                code: `public class Product {
+    private string name;
+    private int stock;
+    
+    public Product(string name, int stock) {
+        this.name = name;
+        this.stock = stock;
+    }
+    public int GetStock() { return this.stock; }
+}
+
+public static Product[] GetInStock(Product[] list) {
+    int count = 0;
+    for (int i = 0; i < list.Length; i++) {
+        if (list[i].GetStock() > 0) count++;
+    }
+    
+    // חלל 1: הקצאת מערך העצמים החדש
+    _________________________________
+    
+    int index = 0;
+    for (int i = 0; i < list.Length; i++) {
+        if (list[i].GetStock() > 0) {
+            // חלל 2: השמה
+            _________________________
+            index++;
+        }
+    }
+    return result;
+}`,
+                options: [
+                    {
+                        text: "חלל 1: Product[] result = new Product[count];\nחלל 2: result[index] = list[i];",
+                        isCorrect: true,
+                        rationale: "עבודה מצוינת! הקצאת מערך עצמים מטיפוס Product בגודל count והעתקת הרפרנס לתא index במערך החדש."
+                    },
+                    {
+                        text: "חלל 1: Product[] result = new Product[list.Length];\nחלל 2: result[i] = list[index];",
+                        isCorrect: false,
+                        rationale: "לא נכון. המערך המוקצה גדול מדי (list.Length), ובנוסף העתקת האיברים נעשית בכיוון ובאינדקסים שגויים."
+                    },
+                    {
+                        text: "חלל 1: Product result = new Product[count];\nחלל 2: result[index] = new Product(list[i].GetName(), list[i].GetStock());",
+                        isCorrect: false,
+                        rationale: "לא נכון. ההגדרה בחלל 1 חסרה סוגריים מרובעים של מערך, ובחלל 2 יצירת עצם חדש של Product היא מיותרת ומבזבזת זיכרון ללא סיבה."
+                    }
+                ],
+                hint: "כשמדובר במערך עצמים, זכרו שמערך החדש שומר הפניות (References) לעצמים הקיימים, ולכן הפעולה result[index] = list[i] פשוט מעתיקה את ההפנייה."
+            },
+            {
+                id: 8,
+                category: "מציאת באג במערך עצמים (Point)",
+                type: "bug",
+                question: "לפניכם פעולה המקבלת מערך נקודות ומנסה להחזיר מערך מדויק רק של הנקודות הנמצאות ברביע הראשון של מערכת הצירים (X חיובי וגם Y חיובי). הקוד מכיל שגיאה קריטית. מצאו אותה ובחרו באפשרות המתאימה:",
+                code: `public class Point {
+    private double x;
+    private double y;
+    public Point(double x, double y) { this.x = x; this.y = y; }
+    public double GetX() { return this.x; }
+    public double GetY() { return this.y; }
+}
+
+public static Point[] FirstQuadrant(Point[] points) {
+    int count = 0;
+    for (int i = 0; i < points.Length; i++) {
+        if (points[i].GetX() > 0 && points[i].GetY() > 0) count++;
+    }
+    Point[] result = new Point[count];
+    int idx = 0;
+    for (int i = 0; i < points.Length; i++) {
+        if (points[i].GetX() > 0 || points[i].GetY() > 0) { // שורה זו בעייתית
+            result[idx] = points[i];
+            idx++;
+        }
+    }
+    return result;
+}`,
+                options: [
+                    {
+                        text: "בלולאה השנייה תנאי הסינון שגוי: נעשה שימוש ב-OR (||) במקום ב-AND (&&). הדבר יגרום לכך שיועתקו גם נקודות שאינן ברביע הראשון, ובנוסף עלול לגרום לקריסה (IndexOutOfRangeException) כיוון שגודל המערך result הוקצה לפי תנאי ה-AND.",
+                        isCorrect: true,
+                        rationale: "נכון מאוד וכל הכבוד על תשומת הלב! חוסר התאמה בין תנאי הספירה במעבר הראשון לתנאי ההעתקה במעבר השני הוא מתכון בטוח לקריסת התוכנית."
+                    },
+                    {
+                        text: "הפעולה מחזירה Point[] אך עליה להחזיר מערך של double[] המכיל רק את ערכי ה-X של הנקודות.",
+                        isCorrect: false,
+                        rationale: "לא נכון. מטרת הפעולה היא לסנן עצמים מסוג Point ולהחזירם, ולכן ערך ההחזרה Point[] תקין לחלוטין."
+                    },
+                    {
+                        text: "הבאג הוא ביצירת המערך result - לא ניתן ליצור מערך מטיפוס עצם (Point) אלא רק מטיפוסים פשוטים.",
+                        isCorrect: false,
+                        rationale: "לא נכון. ב-#C ניתן ליצור מערך מכל טיפוס שהוא, כולל מחלקות ועצמים שהגדרנו בעצמנו."
+                    }
+                ],
+                hint: "השוו בין התנאי הלוגי שמופיע בלולאה הראשונה (שקבע את גודל המערך החדש) לבין התנאי הלוגי שמופיע בלולאה השנייה."
+            },
+            {
+                id: 9,
+                category: "ניתוח פלט והבנה (Car)",
+                type: "mc",
+                question: "נתון קוד תקין לחלוטין לסינון מכוניות בצבע אדום. אם תעבירו לפעולה זו מערך קלט המכיל 5 מכוניות (2 אדומות, 2 כחולות, 1 צהובה), חשבו מה יהיה אורך המערך (Length) המוחזר מהפעולה ובחרו בתשובה הנכונה:",
+                code: `public class Car {
+    private string model;
+    private string color;
+    public Car(string model, string color) {
+        this.model = model;
+        this.color = color;
+    }
+    public string GetColor() { return this.color; }
+}
+
+public static Car[] FilterRedCars(Car[] cars) {
+    int count = 0;
+    for (int i = 0; i < cars.Length; i++) {
+        if (cars[i].GetColor().Equals("Red")) count++;
+    }
+    Car[] redCars = new Car[count];
+    int idx = 0;
+    for (int i = 0; i < cars.Length; i++) {
+        if (cars[i].GetColor().Equals("Red")) {
+            redCars[idx] = cars[i];
+            idx++;
+        }
+    }
+    return redCars;
+}`,
+                options: [
+                    {
+                        text: "2",
+                        isCorrect: true,
+                        rationale: "בדיוק! הלולאה הראשונה ספרה בדיוק 2 מכוניות שעונות לתנאי (אדומות), ולכן המערך שיוקצר ויוחזר יהיה בגודל 2 בדיוק."
+                    },
+                    {
+                        text: "5",
+                        isCorrect: false,
+                        rationale: "לא נכון. המערך המקורי היה בגודל 5, אך אנו דורשים להחזיר מערך בגודל מדויק של המכוניות המסוננות בלבד (2)."
+                    },
+                    {
+                        text: "0",
+                        isCorrect: false,
+                        rationale: "לא נכון. הפעולה עובדת בצורה תקינה ומצאה שתי מכוניות מתאימות, לכן היא לא תחזיר מערך ריק."
+                    }
+                ],
+                hint: "שימו לב שהמערך המוחזר redCars נוצר עם הגודל של המשתנה count. מה הערך של count לאחר שלב הספירה?"
+            },
+            {
+                id: 10,
+                category: "תיקון קוד מורכב (Employee)",
+                type: "mc",
+                question: "לפניכם קוד שנכתב במטרה לסנן עובדים שמרוויחים מעל ל-10,000 ש\"ח. הקוד אמנם לא קורס, אך הוא מחזיר מערך בגודל המקורי שרובו מכיל ערכי null בתאים הנותרים. כיצד תתקנו אותו? בחרו בפתרון הנכון ביותר:",
+                code: `public class Employee {
+    private string name;
+    private double salary;
+    public Employee(string name, double salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+    public double GetSalary() { return this.salary; }
+}
+
+public static Employee[] HighEarners(Employee[] staff) {
+    Employee[] result = new Employee[staff.Length]; // הבעיה כאן
+    int idx = 0;
+    for (int i = 0; i < staff.Length; i++) {
+        if (staff[i].GetSalary() > 10000) {
+            result[idx] = staff[i];
+            idx++;
+        }
+    }
+    return result;
+}`,
+                options: [
+                    {
+                        text: "חובה להשתמש באלגוריתם שני המעברים: קודם לרוץ על המערך ולספור כמה עובדים מרוויחים מעל 10,000, אז ליצור את מערך התוצאה בגודל ה-count שנספר, ורק אז להעתיק.",
+                        isCorrect: true,
+                        rationale: "מדויק להפליא! יצירת מערך בגודל המקורי (staff.Length) משאירה תאי null בסוף עבור כל עובד שלא עמד בתנאי. זו בדיוק הסיבה מדוע אנו מבצעים שני מעברים."
+                    },
+                    {
+                        text: "יש לשנות את שורת ההשמה ל-result[i] = staff[i] במקום result[idx] = staff[i].",
+                        isCorrect: false,
+                        rationale: "לא נכון. שינוי כזה לא יפתור את גודל המערך המוחזר, ורק יפזר את העובדים עם תאי null ביניהם במערך החדש."
+                    },
+                    {
+                        text: "לא ניתן לפתור זאת ב-#C כיוון שלא ניתן להקצות מערכים דינמית. חובה לעבור להשתמש ברשימה קישורית בלבד.",
+                        isCorrect: false,
+                        rationale: "לא נכון. למרות שבמציאות תעדיפו לעיתים להשתמש ב-List, במסגרת הבגרות והאלגוריתמיקה הבסיסית אנו נדרשים לדעת לבצע סינון מערכים מדויק בעזרת אלגוריתם שני המעברים."
+                    }
+                ],
+                hint: "ראו את השורה הראשונה בפונקציה HighEarners. היא מקצה מערך בגודל staff.Length עוד לפני שבדקתם כמה עובדים באמת עומדים בתנאי!"
+            }
+        ];
+
+        // State variables
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let attemptsLeft = 3;
+        let selectedOptionIdx = null;
+        let hintUsed = false;
+        let currentShuffledOptions = [];
+
+        // HTML Elements
+        const questionIndexEl = document.getElementById('question-index');
+        const scoreEl = document.getElementById('score');
+        const progressBarEl = document.getElementById('progress-bar');
+        const attemptsLeftCountEl = document.getElementById('attempts-left-count');
+        const attemptsBadgeEl = document.getElementById('attempts-badge');
+        const categoryEl = document.getElementById('question-category');
+        const questionTextEl = document.getElementById('question-text');
+        const codeBlockEl = document.getElementById('code-block');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackPanelEl = document.getElementById('feedback-panel');
+        const feedbackIconEl = document.getElementById('feedback-icon');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackDescEl = document.getElementById('feedback-desc');
+        const hintBtn = document.getElementById('hint-btn');
+        const nextBtn = document.getElementById('next-btn');
+        
+        // Modal Elements
+        const endModal = document.getElementById('end-modal');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalPerformanceEl = document.getElementById('final-performance');
+        const customDialog = document.getElementById('custom-dialog');
+        const dialogTitle = document.getElementById('dialog-title');
+        const dialogBody = document.getElementById('dialog-body');
+        const dialogIcon = document.getElementById('dialog-icon');
+
+        // Escaping HTML utility
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        // Fisher-Yates Shuffle Utility function
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Initialize Game
+        function initGame() {
+            currentQuestionIdx = 0;
+            score = 0;
+            scoreEl.textContent = '0';
+            loadQuestion();
+        }
+
+        // Load Question Data into DOM
+        function loadQuestion() {
+            selectedOptionIdx = null;
+            hintUsed = false;
+            attemptsLeft = 3;
+            attemptsLeftCountEl.textContent = attemptsLeft;
+            attemptsBadgeEl.className = "bg-indigo-950 text-indigo-300 border border-indigo-800 text-xs px-3 py-1 rounded-full font-medium";
+            nextBtn.classList.add('hidden');
+            feedbackPanelEl.classList.add('hidden');
+            
+            const q = questions[currentQuestionIdx];
+            
+            // Shuffle options for this presentation
+            currentShuffledOptions = shuffleArray(q.options);
+            
+            // Update Headers & Indicators
+            questionIndexEl.textContent = currentQuestionIdx + 1;
+            categoryEl.textContent = q.category;
+            questionTextEl.textContent = q.question;
+            
+            // Progress Bar update
+            const progressPercent = ((currentQuestionIdx + 1) / questions.length) * 100;
+            progressBarEl.style.width = `${progressPercent}%`;
+
+            // Setup Code Block with basic styling/colors (LTR Alignment)
+            if (q.code) {
+                document.getElementById('code-wrapper').classList.remove('hidden');
+                let highlighted = escapeHtml(q.code);
+                highlighted = highlighted.replace(/(public|private|static|class|int|double|string|return|new|void|if|for)/g, '<span class="text-indigo-400 font-bold">$1</span>');
+                highlighted = highlighted.replace(/(Length|GetGrade|GetName|GetStock|GetX|GetY|GetSalary|Equals)/g, '<span class="text-amber-300 font-medium">$1</span>');
+                highlighted = highlighted.replace(/(\/\/.*)/g, '<span class="text-slate-500 italic">$1</span>');
+                highlighted = highlighted.replace(/(threshold|arr|count|result|idx|points|cars|redCars|list|index|available|staff)/g, '<span class="text-pink-400">$1</span>');
+                codeBlockEl.innerHTML = highlighted;
+            } else {
+                document.getElementById('code-wrapper').classList.add('hidden');
+            }
+
+            // Generate Shuffled Options
+            optionsContainerEl.innerHTML = '';
+            currentShuffledOptions.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                
+                // Detection if option contains code constructs
+                const isCodeOption = opt.text.includes(';') || opt.text.includes('{') || opt.text.includes('->');
+                
+                // Button style adaptation: dir="ltr" and text-left for code, dir="rtl" for generic Hebrew text
+                if (isCodeOption) {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-slate-800 bg-slate-950/50 hover:bg-slate-800/50 hover:border-slate-700 transition duration-200 focus:outline-none flex items-start gap-3 group relative overflow-hidden";
+                    btn.setAttribute('dir', 'ltr');
+                } else {
+                    btn.className = "w-full text-right p-4 rounded-xl border border-slate-800 bg-slate-950/50 hover:bg-slate-800/50 hover:border-slate-700 transition duration-200 focus:outline-none flex items-start gap-3 group relative overflow-hidden";
+                    btn.setAttribute('dir', 'rtl');
+                }
+                
+                const textClass = isCodeOption ? 'code-font text-xs text-slate-300 whitespace-pre-line leading-relaxed text-left' : 'text-sm text-slate-200 text-right';
+                
+                btn.innerHTML = `
+                    <div class="flex-shrink-0 w-6 h-6 rounded-full border-2 border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:border-indigo-500 group-hover:text-indigo-400 transition-colors mt-0.5">
+                        ${String.fromCharCode(65 + index)}
+                    </div>
+                    <div class="${textClass} flex-grow">${escapeHtml(opt.text)}</div>
+                `;
+                
+                btn.addEventListener('click', () => selectOption(index));
+                optionsContainerEl.appendChild(btn);
+            });
+        }
+
+        // Handle Answer Selection with 3 attempts
+        function selectOption(index) {
+            // If already answered correctly or attempts run out, do nothing
+            if (selectedOptionIdx !== null) return;
+            
+            const q = questions[currentQuestionIdx];
+            const opt = currentShuffledOptions[index];
+            const optionBtns = optionsContainerEl.children;
+            
+            // Check if this button is already disabled (previously selected wrong answer)
+            if (optionBtns[index].getAttribute('disabled') === 'true') return;
+
+            // Show Feedback panel
+            feedbackPanelEl.classList.remove('hidden');
+
+            if (opt.isCorrect) {
+                // Correct Choice! Lock everything and award points
+                selectedOptionIdx = index;
+                
+                // Highlight choice in Green
+                optionBtns[index].classList.remove('border-slate-800', 'bg-slate-950/50');
+                optionBtns[index].classList.add('border-emerald-500', 'bg-emerald-950/20');
+                optionBtns[index].querySelector('div').classList.add('border-emerald-500', 'bg-emerald-500', 'text-slate-950');
+                
+                // Calculate sliding scale score: 10 for 1st attempt, 7 for 2nd, 4 for 3rd
+                let pointsEarned = 10;
+                if (attemptsLeft === 2) pointsEarned = 7;
+                if (attemptsLeft === 1) pointsEarned = 4;
+                
+                score += pointsEarned;
+                scoreEl.textContent = score;
+
+                // Feedback UI Correct
+                feedbackPanelEl.className = "mt-6 p-4 rounded-xl border border-emerald-900/50 bg-emerald-950/20 text-emerald-300";
+                feedbackIconEl.textContent = "✔️";
+                feedbackTitleEl.textContent = attemptsLeft === 3 ? "תשובה נכונה ביותר!" : "נכון מאוד! הצלחתם!";
+                feedbackDescEl.textContent = opt.rationale + ` (זכיתם ב-${pointsEarned} נקודות)`;
+
+                // Disable all option buttons hover states
+                for (let i = 0; i < optionBtns.length; i++) {
+                    optionBtns[i].classList.remove('hover:bg-slate-800/50', 'hover:border-slate-700');
+                    optionBtns[i].style.cursor = 'default';
+                }
+
+                // Show continue button
+                nextBtn.classList.remove('hidden');
+                attemptsBadgeEl.className = "bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs px-3 py-1 rounded-full font-medium";
+            } else {
+                // Incorrect Choice
+                attemptsLeft--;
+                attemptsLeftCountEl.textContent = attemptsLeft;
+                
+                // Disable and highlight this specific wrong choice
+                optionBtns[index].setAttribute('disabled', 'true');
+                optionBtns[index].style.opacity = '0.5';
+                optionBtns[index].style.cursor = 'default';
+                optionBtns[index].classList.remove('border-slate-800', 'bg-slate-950/50');
+                optionBtns[index].classList.add('border-rose-500', 'bg-rose-950/10');
+                optionBtns[index].querySelector('div').classList.add('border-rose-500', 'bg-rose-500', 'text-slate-950');
+
+                if (attemptsLeft > 0) {
+                    // Still have attempts left
+                    feedbackPanelEl.className = "mt-6 p-4 rounded-xl border border-amber-900/50 bg-amber-950/20 text-amber-300";
+                    feedbackIconEl.textContent = "⚠️";
+                    feedbackTitleEl.textContent = "לא מדויק! נסו שוב.";
+                    feedbackDescEl.textContent = `תשובה זו שגויה. נותרו לכם עוד ${attemptsLeft} ניסיונות למצוא את התשובה הנכונה!`;
+                    
+                    attemptsBadgeEl.className = "bg-amber-950 text-amber-300 border border-amber-800 text-xs px-3 py-1 rounded-full font-medium animation-pulse";
+                } else {
+                    // Out of attempts
+                    selectedOptionIdx = index; // Lock question
+                    attemptsBadgeEl.className = "bg-rose-950 text-rose-300 border border-rose-800 text-xs px-3 py-1 rounded-full font-medium";
+
+                    // Highlight the correct answer in green
+                    const correctIdx = currentShuffledOptions.findIndex(o => o.isCorrect);
+                    optionBtns[correctIdx].classList.remove('border-slate-800', 'bg-slate-950/50');
+                    optionBtns[correctIdx].classList.add('border-emerald-500/50', 'bg-emerald-950/10');
+
+                    // Disable everything else
+                    for (let i = 0; i < optionBtns.length; i++) {
+                        optionBtns[i].classList.remove('hover:bg-slate-800/50', 'hover:border-slate-700');
+                        optionBtns[i].style.cursor = 'default';
+                    }
+
+                    // Feedback UI Failed
+                    feedbackPanelEl.className = "mt-6 p-4 rounded-xl border border-rose-900/50 bg-rose-950/20 text-rose-300";
+                    feedbackIconEl.textContent = "❌";
+                    feedbackTitleEl.textContent = "נגמרו הניסיונות לשאלה זו.";
+                    feedbackDescEl.textContent = "עברתם את מגבלת הניסיונות. התשובה הנכונה הודגשה בירוק: " + currentShuffledOptions[correctIdx].rationale;
+
+                    // Show continue button
+                    nextBtn.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Action Buttons Events
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        });
+
+        hintBtn.addEventListener('click', () => {
+            if (selectedOptionIdx !== null) return;
+            const q = questions[currentQuestionIdx];
+            showDialog("נחשו מה?", q.hint, "💡");
+            hintUsed = true;
+        });
+
+        // Custom modal controls
+        function showDialog(title, body, icon = "💡") {
+            dialogTitle.textContent = title;
+            dialogBody.textContent = body;
+            dialogIcon.textContent = icon;
+            customDialog.classList.remove('hidden');
+        }
+
+        function closeDialog() {
+            customDialog.classList.add('hidden');
+        }
+
+        // End of Game Screen
+        function showEndScreen() {
+            finalScoreEl.textContent = score;
+            
+            // Performance Text (Pluralized)
+            if (score === 100) {
+                finalPerformanceEl.textContent = "מדהים! שליטה מושלמת באלגוריתם! 100 עגול!";
+            } else if (score >= 80) {
+                finalPerformanceEl.textContent = "כל הכבוד! תוצאה מעולה! אתם מוכנים לבגרות!";
+            } else if (score >= 60) {
+                finalPerformanceEl.textContent = "ציון עובר, אך כדאי לכם לעבור שוב על השאלות שטעיתם בהן.";
+            } else {
+                finalPerformanceEl.textContent = "אל תתייאשו! קראו את המדריך בצד שמאל ונסו שוב.";
+            }
+
+            endModal.classList.remove('hidden');
+            startConfetti();
+        }
+
+        function restartGame() {
+            endModal.classList.add('hidden');
+            initGame();
+        }
+
+        // Simple Elegant Confetti Engine for Victory screen
+        let animationFrameId = null;
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            const colors = ['#6366f1', '#a855f7', '#ec4899', '#10b981', '#f59e0b'];
+            const particles = [];
+
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedX: Math.random() * 3 - 1.5,
+                    speedY: Math.random() * 3 + 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 4 - 2
+                });
+            }
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                
+                particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y < canvas.height) {
+                        alive = true;
+                    } else {
+                        // Reset to top
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                if (alive && !endModal.classList.contains('hidden')) {
+                    animationFrameId = requestAnimationFrame(update);
+                }
+            }
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            update();
+        }
+
+        // Start on Load
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>
